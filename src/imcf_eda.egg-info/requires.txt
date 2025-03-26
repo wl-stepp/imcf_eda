@@ -1,0 +1,17 @@
+useq-schema
+numpy
+pymmcore-plus
+pyyaml
+
+[ilp]
+pulp
+
+[pyqt5]
+PyQt5
+
+[pyqt6]
+PyQt6
+
+[test]
+pytest
+pytest-qt

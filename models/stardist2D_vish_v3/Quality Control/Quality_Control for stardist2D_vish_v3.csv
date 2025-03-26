@@ -1,0 +1,3 @@
+image,Prediction v. GT Intersection over Union,false positive,true positive,false negative,precision,recall,accuracy,f1 score,n_true,n_pred,mean_true_score,mean_matched_score,panoptic_quality
+image25.tif,0.4495023799221116,52,0,1,0,0,0,0,1,52,0.0,0.0,0.0
+image26.tif,0.680837954405422,31,0,1,0,0,0,0,1,31,0.0,0.0,0.0
