@@ -88,22 +88,39 @@ def view_eda_exp(viewer, main_folder = 'F:/eda_data_006'):
     viewer.dims.set_current_step(0, 0)
 
 def load_positions(viewer, folder, color='bop blue', offsets ={"x_offset": 0, "y_offset": 0,}, name = "image", pixel_size = 0.108):
-    seq = useq.MDASequence().from_file(pathlib.Path(folder) / "eda_seq.json")
+    try:
+        seq = useq.MDASequence().from_file(pathlib.Path(folder) / "eda_seq.json")
+        with open(pathlib.Path(folder) / f"eda_seq.json","r") as file:
+            positions = []
+            metadata = json.load(file)
+            for p in tqdm(range(seq.sizes['p'])):
+                p_pos = metadata['stage_positions'][p]
+                positions.append(p_pos)
+            print(positions)
+    except:
+        with open(pathlib.Path(folder) / ".zattrs","r") as file:
+            metadata = json.load(file)
+        print(metadata["frame_metadatas"][0]['position'])
+        positions = []
+        for f in metadata["frame_metadatas"]:
+            if f['position'] not in positions:
+                positions.append(f['position'])
+        positions = positions
+
     layers = []
-    print(seq.sizes['p'])
     main_layer = viewer.open(f"{folder}")[0]
     array = main_layer.data.copy()
     print(array.shape)
     if name in ['Network', 'Scan']:
         array = array[:, :, -1:, ...]
-    with open(pathlib.Path(folder) / f"eda_seq.json","r") as file:
-        metadata = json.load(file)
-    for p in tqdm(range(seq.sizes['p'])):
+
+    
+    for p in tqdm(range(len(positions))):
         layer = viewer.add_image(array[p])
         layer.blending = 'additive'
         layer.colormap = color
         layer.name = name
-        p_pos = metadata['stage_positions'][p]
+        p_pos = positions[p]
         layer.translate = [p_pos['x'] + layer.data.shape[-2]*pixel_size/2 + offsets["x_offset"],
                            p_pos['y'] + layer.data.shape[-1]*pixel_size/2 + offsets["y_offset"]]
         layer.rotate = -90
