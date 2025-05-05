@@ -171,10 +171,13 @@ class EDAGUI(QWidgetRestore):
 
         self.modes_lay = QVBoxLayout()
         self.do_scan = QCheckBox('Scan')
+        self.do_scan.setChecked(True)
         self.modes_lay.addWidget(self.do_scan)
         self.do_analyse = QCheckBox('Analyse')
+        self.do_analyse.setChecked(True)
         self.modes_lay.addWidget(self.do_analyse)
         self.do_acquire = QCheckBox('Acquire')
+        self.do_acquire.setChecked(True)
         self.modes_lay.addWidget(self.do_acquire)
 
         self.lay = QVBoxLayout()

@@ -89,6 +89,8 @@ class Controller(QObject):
             self.view.save_info.save_name.text().split(".")[0]
         with open(path / "scan_seq.json", "w") as file:
             json.dump(self.model.scan.mda.model_dump(), file)
+        self.view.tabs.setCurrentIndex(1)
+        
 
     def start(self):
         if self.view.do_analyse.isChecked():
@@ -102,7 +104,6 @@ class Controller(QObject):
 
     def scan(self):
         self.mmc.stopSequenceAcquisition()
-        self.prog = MDAProgress(self.mmc)
         path = Path(self.view.save_info.save_dir.text()) / \
             self.view.save_info.save_name.text().split(".")[0]
         self.analyser = MIPAnalyser(self.mmc, self.event_hub,
@@ -113,8 +114,11 @@ class Controller(QObject):
             self.mmc, self.event_hub, self.model, self.analyser,
             self.interpreter, path)
         if self.view.do_scan.isChecked():
+            self.mmc.mda.events.sequenceFinished.connect(self.scan_cleanup)
             self.actuator.scan()
-        print("SCAN ACTUATOR RETURNED")
+        
+    def scan_cleanup(self, _):
+        self.mmc.mda.events.sequenceFinished.disconnect(self.scan_cleanup)
         time.sleep(1)
         self.prog.deleteLater()
         self.scan_finished.emit()
@@ -150,7 +154,11 @@ class Controller(QObject):
                 self.mmc, self.event_hub, self.model, self.analyser,
                 self.interpreter, path)
         self.actuator.settings.acquisition.mda = self.view.acquisition.mda.value()
+        self.mmc.mda.events.sequenceFinished.connect(self.acquire_cleanup)
         self.actuator.acquire(path / "acquisition.ome.zarr")
+    
+    def acquire_cleanup(self, _):
+        self.mmc.mda.events.sequenceFinished.disconnect(self.acquire_cleanup)
         self.prog.deleteLater()
         self.actuator.reset_pos()
         if self.main_overview:
@@ -165,6 +173,7 @@ class Controller(QObject):
             self.main_overview.setWindowTitle("Scan SubChannel 1")
         # self.preview_2.setWindowTitle("Scan Channel 1")
         self.prog = MDAProgress(self.mmc)
+        self.prog.show()
         self.scan_thread = Thread(target=self.scan)
         self.scan_thread.start()
 
@@ -187,6 +196,7 @@ class Controller(QObject):
             self.main_overview.setWindowTitle("Acquisition SubChannel 1")
         # self.preview_2.setWindowTitle("Acquisition Channel 1")
         self.prog = MDAProgress(self.mmc)
+        self.prog.show()
         self.acquire_thread = Thread(target=self.acquire)
         self.acquire_thread.start()
         try:

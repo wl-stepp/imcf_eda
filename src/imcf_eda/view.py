@@ -24,10 +24,12 @@ viewer = Viewer()
 
 #ATTENTION: Napari caches these datastores. That can become weird if data is overwritten
 #SCAN
+
 import useq, json, pathlib
 from napari.experimental import link_layers
 from tqdm import tqdm
 import numpy as np
+from qtpy.QtWidgets import QApplication
 
 
 def adjust_one_array(viewer, color = "white"):
@@ -64,7 +66,7 @@ def adjust_one_array(viewer, color = "white"):
     layers[-1].reset_contrast_limits()
     layers[-1].contrast_limits_range = [layers[-1].contrast_limits_range[0], layers[-1].contrast_limits[1]]
 
-def view_eda_exp(viewer, main_folder = 'F:/eda_data_006'):
+def view_eda_exp(viewer, main_folder = 'F:/eda_data_006', load_detections=False):
     try:
         folder = main_folder + '/overview.ome.zarr'
         viewer.open(folder, plugin='napari-ome-zarr')   
@@ -75,9 +77,10 @@ def view_eda_exp(viewer, main_folder = 'F:/eda_data_006'):
 
     folder = main_folder + '/scan.ome.zarr'
     load_positions(viewer, folder, "white", name = "Scan", pixel_size=0.10833)
-
-    folder = main_folder + '/network.ome.zarr'
-    load_positions(viewer, folder, "bop orange", name = "Network", pixel_size = 0.10833)
+    
+    if load_detections:
+        folder = main_folder + '/network.ome.zarr'
+        load_positions(viewer, folder, "bop orange", name = "Network", pixel_size = 0.10833)
 
     layer = viewer.open(main_folder + "/positions.csv", plugin='napari')[0]
     layer.size = 3
@@ -87,25 +90,34 @@ def view_eda_exp(viewer, main_folder = 'F:/eda_data_006'):
     load_positions(viewer, folder, "bop blue", {"x_offset": -7, "y_offset": 16,}, name = "Acq", pixel_size = 0.065)
     viewer.dims.set_current_step(0, 0)
 
+
 def load_positions(viewer, folder, color='bop blue', offsets ={"x_offset": 0, "y_offset": 0,}, name = "image", pixel_size = 0.108):
+
     try:
-        seq = useq.MDASequence().from_file(pathlib.Path(folder) / "eda_seq.json")
-        with open(pathlib.Path(folder) / f"eda_seq.json","r") as file:
-            positions = []
-            metadata = json.load(file)
-            for p in tqdm(range(seq.sizes['p'])):
-                p_pos = metadata['stage_positions'][p]
-                positions.append(p_pos)
-            print(positions)
-    except:
+        if (pathlib.Path(folder) / "eda_seq.json").exists():
+            with open(pathlib.Path(folder) / f"eda_seq.json","r") as file:
+                metadata = json.load(file)
+        else:
+            with open(pathlib.Path(folder) / ".zattrs","r") as file:
+                metadata = json.load(file)["frame_metadatas"][0]['mda_event']['sequence']
+        positions = []
+        for p_pos in tqdm(metadata['stage_positions']):
+            positions.append(p_pos)
+    except Exception as e:
+        print(e)
         with open(pathlib.Path(folder) / ".zattrs","r") as file:
             metadata = json.load(file)
-        print(metadata["frame_metadatas"][0]['position'])
         positions = []
+        approx_pos = []
         for f in metadata["frame_metadatas"]:
-            if f['position'] not in positions:
-                positions.append(f['position'])
-        positions = positions
+            xy_pos = {'x': f['position']['x'], 'y': f['position']['y']}
+            app_pos = {'x': round(f['position']['x']/10), 'y': round(f['position']['y']/10)}
+            if app_pos not in approx_pos:
+                positions.append(xy_pos)
+                approx_pos.append(app_pos)
+    
+    print("Loaded from sequence")
+    QApplication.processEvents()
 
     layers = []
     main_layer = viewer.open(f"{folder}")[0]
@@ -114,7 +126,6 @@ def load_positions(viewer, folder, color='bop blue', offsets ={"x_offset": 0, "y
     if name in ['Network', 'Scan']:
         array = array[:, :, -1:, ...]
 
-    
     for p in tqdm(range(len(positions))):
         layer = viewer.add_image(array[p])
         layer.blending = 'additive'
@@ -126,6 +137,7 @@ def load_positions(viewer, folder, color='bop blue', offsets ={"x_offset": 0, "y
         layer.rotate = -90
         layer.scale = [pixel_size, -pixel_size]
         layers.append(layer)
+        QApplication.processEvents()
     link_layers(layers)
     layers[-1].contrast_limits_range = [layers[-1].contrast_limits_range[0], layers[-1].contrast_limits[1]]
     viewer.layers.remove(main_layer)
