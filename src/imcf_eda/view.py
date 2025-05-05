@@ -32,10 +32,12 @@ import numpy as np
 from qtpy.QtWidgets import QApplication
 
 
-def adjust_one_array(viewer, color = "white"):
+def adjust_one_array(viewer, color = "white",  offsets ={"x_offset": -44.4, "y_offset": 102.7,}):
     layer_n = len(viewer.layers) - 1
     with open(pathlib.Path(viewer.layers[layer_n].source.path) / "p0/.zattrs","r") as file:
         metadata = json.load(file)
+
+    metadata["frame_meta"][0]["pixel_size_um"] = 1.69835
     # viewer.layers[layer_n].data = viewer.layers[layer_n].data[viewer.layers[layer_n].data.shape[0]-1, :, :]
     layers = []
     if len(viewer.layers[layer_n].data.shape) > 2:
@@ -50,8 +52,8 @@ def adjust_one_array(viewer, color = "white"):
         else:
             layer = viewer.add_image(viewer.layers[layer_n].data, colormap=viewer.layers[0].colormap)
             scale = metadata["frame_meta"][0]["pixel_size_um"]
-            layer.translate = [metadata["frame_meta"][i]['position']['x'] + scale*viewer.layers[layer_n].data.shape[0]/2,
-                               metadata["frame_meta"][i]['position']['y'] + scale*viewer.layers[layer_n].data.shape[1]/2]        
+            layer.translate = [metadata["frame_meta"][i]['position']['x'] + scale*viewer.layers[layer_n].data.shape[0]/2 + offsets["x_offset"],
+                               metadata["frame_meta"][i]['position']['y'] + scale*viewer.layers[layer_n].data.shape[1]/2 + offsets["y_offset"]]        
 
         layer.rotate = -90
         layer.scale = [metadata["frame_meta"][0]["pixel_size_um"], -metadata["frame_meta"][0]["pixel_size_um"]]
@@ -59,6 +61,7 @@ def adjust_one_array(viewer, color = "white"):
         layer.colormap = color
         layers.append(layer)
     print(metadata["frame_meta"][i]['position']['x'], metadata["frame_meta"][i]['position']['y'])
+    print(metadata["frame_meta"][0]["pixel_size_um"])
     link_layers(layers)
     viewer.layers[layer_n].visible = False
 
@@ -83,11 +86,12 @@ def view_eda_exp(viewer, main_folder = 'F:/eda_data_006', load_detections=False)
         load_positions(viewer, folder, "bop orange", name = "Network", pixel_size = 0.11315)
 
     layer = viewer.open(main_folder + "/positions.csv", plugin='napari')[0]
+
     layer.size = 3
 
     #ACQUISITION
     folder = main_folder + '/acquisition.ome.zarr'
-    load_positions(viewer, folder, "bop blue", {"x_offset": -7, "y_offset": 16,}, name = "Acq", pixel_size = 0.065)
+    load_positions(viewer, folder, "bop blue", {"x_offset": 14.3, "y_offset":  34.1,}, name = "Acq", pixel_size = 0.065)
     viewer.dims.set_current_step(0, 0)
 
 
