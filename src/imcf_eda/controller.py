@@ -45,7 +45,7 @@ class Controller(QObject):
         self.analyser = None
         self.interpreter = None
 
-        self.fov_select = QOverview()
+        self.fov_select = QOverview(fov_size=self.model.overview.parameters.fov_size)
         self.fov_select.new_fovs.connect(self.rcv_fovs)
 
         settings = {"rot": 0, "mirror_x": False, "mirror_y": True}

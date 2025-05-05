@@ -13,7 +13,7 @@ A: Add Polygon
 
 class Overview(InteractiveCanvas):
     def __init__(self, data: np.ndarray | None = None, scale: float = 1., pos: list | None = None,
-                 fov_size: float = 249.59):
+                 fov_size: float = 260.7):
         super().__init__()
         self.fovs = []
         self.images = []

@@ -76,11 +76,11 @@ def view_eda_exp(viewer, main_folder = 'F:/eda_data_006', load_detections=False)
         pass
 
     folder = main_folder + '/scan.ome.zarr'
-    load_positions(viewer, folder, "white", name = "Scan", pixel_size=0.10833)
+    load_positions(viewer, folder, "white", name = "Scan", pixel_size=0.11315)
     
     if load_detections:
         folder = main_folder + '/network.ome.zarr'
-        load_positions(viewer, folder, "bop orange", name = "Network", pixel_size = 0.10833)
+        load_positions(viewer, folder, "bop orange", name = "Network", pixel_size = 0.11315)
 
     layer = viewer.open(main_folder + "/positions.csv", plugin='napari')[0]
     layer.size = 3

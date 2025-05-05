@@ -73,20 +73,18 @@ pixel_sizes = settings.pixel_sizes
 channels = settings.channels
 analyser_channels = settings.analyser_channels
 
-
 @guiclass
 class OverviewSettings:
+    fov_size: float = 260.7
     objective:  Literal[
         objectives  # type:ignore
     ] = settings.objectives[0]
-
 
 @dataclass
 class OverviewMDASettings:
     parameters: OverviewSettings = field(default_factory=OverviewSettings)
     mda: useq.MDASequence = useq.MDASequence(
         channels=[{"config": "Brightfield", "exposure": 50.0, "group": settings.channel_group}])
-
 
 @guiclass
 class ScanSettings:
@@ -176,7 +174,7 @@ class SaveInfo:
 class EDASettings:
     config: ConfigSettings = field(default_factory=ConfigSettings)
 
-    overview: OverviewMDASettings = field(default_factory=OverviewMDASettings)
+    overview: OverviewSettings = field(default_factory=OverviewMDASettings)
     scan: ScanMDASettings = field(default_factory=ScanMDASettings)
     analyser: AnalyserSettings = field(default_factory=AnalyserSettings)
     acquisition: AcquisitionMDASettings = field(

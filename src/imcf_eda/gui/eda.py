@@ -200,9 +200,9 @@ class EDAGUI(QWidgetRestore):
 class QOverview(QWidgetRestore):
     new_fovs = Signal(list)
 
-    def __init__(self, data_dir=None):
+    def __init__(self, data_dir=None, fov_size:float=260.7):
         super().__init__()
-        self.overview = Overview()
+        self.overview = Overview(fov_size=fov_size)
         self.lay = QVBoxLayout()
         self.setLayout(self.lay)
         self.lay.addWidget(self.overview.canvas.native)
