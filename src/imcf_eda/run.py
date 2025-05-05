@@ -12,8 +12,9 @@ if __name__ == "__main__":
     import sys
     from pymmcore_plus import CMMCorePlus
     from qtpy.QtWidgets import QApplication
-    from imcf_eda.convenience import init_microscope
+    from imcf_eda.convenience import init_microscope, set_dark
     app = QApplication([])
+    set_dark(app)
     mmc = CMMCorePlus().instance()
     mmc.setDeviceAdapterSearchPaths(["/opt/micro-manager/"] +
                                     list(mmc.getDeviceAdapterSearchPaths()))
