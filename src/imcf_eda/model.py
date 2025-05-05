@@ -113,8 +113,9 @@ class AnalyserSettings:
                        # "unet2d_vish_v8/weights_best.hdf5"
                        # "unet2d_vish_v4/keras_weights.hdf5"
                        # "stardist2D_vish_v3/keras.h5"
-                    #    "saures_stardist2D_v17/saures_stardist2D_v17_keras.h5"
-                       "unet2d_vish_v8\weights_best.hdf5")
+                       "saures_stardist2D_v17/saures_stardist2D_v17_keras.h5"
+                   #    "unet2d_vish_v8\weights_best.hdf5"
+                   )
     tile_size: int = 128
 
     def __post_init__(self):
@@ -124,9 +125,9 @@ class AnalyserSettings:
 @guiclass
 class AcquisitionSettings:
     min_border_distance: float = 1.
-    z_offset: Annotated[float, {'widget_type': "LineEdit"}] = 77.9
-    x_offset: Annotated[float, {'widget_type': "LineEdit"}] = -14.7
-    y_offset: Annotated[float, {'widget_type': "LineEdit"}] = 31.4
+    z_offset: Annotated[float, {'widget_type': "LineEdit"}] = 0 # 77.9
+    x_offset: Annotated[float, {'widget_type': "LineEdit"}] = 0 # -14.7
+    y_offset: Annotated[float, {'widget_type': "LineEdit"}] = 0 # 31.4
     # ('100x', '10x', '25x', '40x', '4x', '60x')
     pixel_size_config: Literal[
         pixel_sizes  # type:ignore

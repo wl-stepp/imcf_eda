@@ -243,8 +243,8 @@ class MIPWorker():
                                           self.settings.orientation.rotation)
 
         #SIMULATION
-        if np.random.random() < 0.95:
-            network_output = np.zeros_like(network_output)
+        # if np.random.random() < 0.95:
+        #     network_output = np.zeros_like(network_output)
 
         if self.settings.orientation.flipud:
             network_output = np.flipud(network_output)
