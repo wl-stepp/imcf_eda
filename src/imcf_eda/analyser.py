@@ -101,7 +101,7 @@ class MIPAnalyser():
         self.sizes = sequence.sizes
         self.pixel_size = self.mmc.getPixelSizeUm()
         # TODO, somehow we get pixel size 0.072 here...
-        self.pixel_size = 0.108
+        self.pixel_size = 0.11315
         print("PIXEL SIZE", self.pixel_size)
         self.stack = np.zeros((max(1, self.sizes.get('c', 1)),
                                max(1, self.sizes.get('z', 1)),
@@ -157,12 +157,12 @@ class MIPAnalyser():
             self.metadatas = json.load(file, object_hook=mixed_decoder(models))
 
         if not self.sequence:
-            with open(self.save_dir/"scan.ome.zarr/eda_seq.json", "r") as file:
+            with open(self.save_dir/"scan_seq.json", "r") as file:
                 self.sequence = MDASequence.model_validate(json.load(file))
             self.metadata = self.sequence.metadata
             self.sizes = self.sequence.sizes
         if not self.pixel_size:
-            self.pixel_size = 0.108
+            self.pixel_size = 0.11315
 
 
 class MIPWorker():

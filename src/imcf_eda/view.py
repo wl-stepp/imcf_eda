@@ -91,11 +91,11 @@ def view_eda_exp(viewer, main_folder = 'F:/eda_data_006', load_detections=False)
 
     #ACQUISITION
     folder = main_folder + '/acquisition.ome.zarr'
-    load_positions(viewer, folder, "bop blue", {"x_offset": 14.3, "y_offset":  34.1,}, name = "Acq", pixel_size = 0.065)
+    load_positions(viewer, folder, "bop blue", {"x_offset": 15.2, "y_offset": 38.5,}, name = "Acq", pixel_size = 0.06766)
     viewer.dims.set_current_step(0, 0)
 
 
-def load_positions(viewer, folder, color='bop blue', offsets ={"x_offset": 0, "y_offset": 0,}, name = "image", pixel_size = 0.108):
+def load_positions(viewer, folder, color='bop blue', offsets ={"x_offset": 0, "y_offset": 0,}, name = "image", pixel_size = 0.11315):
 
     try:
         if (pathlib.Path(folder) / "eda_seq.json").exists():
@@ -136,8 +136,8 @@ def load_positions(viewer, folder, color='bop blue', offsets ={"x_offset": 0, "y
         layer.colormap = color
         layer.name = name
         p_pos = positions[p]
-        layer.translate = [p_pos['x'] + layer.data.shape[-2]*pixel_size/2 + offsets["x_offset"],
-                           p_pos['y'] + layer.data.shape[-1]*pixel_size/2 + offsets["y_offset"]]
+        layer.translate = [p_pos['x'] + layer.data.shape[-2]*pixel_size/2 - offsets["x_offset"],
+                           p_pos['y'] + layer.data.shape[-1]*pixel_size/2 - offsets["y_offset"]]
         layer.rotate = -90
         layer.scale = [pixel_size, -pixel_size]
         layers.append(layer)

@@ -109,7 +109,7 @@ class Controller(QObject):
         self.analyser = MIPAnalyser(self.mmc, self.event_hub,
                                     self.model.analyser, path)
         self.interpreter = PositionInterpreter(self.mmc, self.event_hub,
-                                               self.model.acquisition, path)
+                                               acq_settings=self.model.acquisition,  path=path)
         self.actuator = SpatialActuator(
             self.mmc, self.event_hub, self.model, self.analyser,
             self.interpreter, path)
@@ -137,7 +137,7 @@ class Controller(QObject):
                                         self.model.analyser, path)
         if not self.interpreter:
             self.interpreter = PositionInterpreter(self.mmc, self.event_hub,
-                                                   self.model.acquisition, path)
+                                                   acq_settings=self.model.acquisition, path=path)
         self.analyser.analyse()
         self.acq_seq = self.interpreter.interpret()
         self.model.acquisition.mda = self.acq_seq
