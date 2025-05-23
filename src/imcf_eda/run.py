@@ -57,11 +57,12 @@ if __name__ == "__main__":
         window.show()
 
         from pymmcore_widgets import PropertyBrowser
-        pb = PropertyBrowser()
-        pb.show()
+        # pb = PropertyBrowser()
+        # pb.show()
 
         from imcf_eda.gui._preview import Preview
-        preview = Preview(mmcore=mmc)
+        view_settings = {"rot": 0, "mirror_x": True, "mirror_y": True}
+        preview = Preview(mmcore=mmc, settings=view_settings, name="prev_0")
         preview.show()
         event_hub = EventHub()
         # GUI

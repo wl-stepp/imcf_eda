@@ -51,7 +51,7 @@ class SpatialActuator():
         
         self.mmc.setConfig(self.settings.config.objective_group,
                            self.settings.scan.parameters.objective)
-        time.sleep(0.5)
+        time.sleep(1.5)
         self.mmc.mda.events.sequenceFinished.connect(self.scan_cleanup)
 
         self.mmc.run_mda(self.settings.scan.mda, output=self.analyser)

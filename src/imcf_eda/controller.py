@@ -47,13 +47,17 @@ class Controller(QObject):
         self.interpreter = None
 
         self.fov_select = QOverview(
-            fov_size=self.model.overview.parameters.fov_size)
+            fov_size=self.model.overview.parameters.fov_size, 
+            ov_size=self.mmc.getImageWidth()*self.mmc.getPixelSizeUm())
         self.fov_select.new_fovs.connect(self.rcv_fovs)
         self.mmc.events.XYStagePositionChanged.connect(
             self.fov_select.overview.update_position)
+        # self.mmc.events.propertyChanged.connect(self.report_change)
+        self.mmc.events.devicePropertyChanged('Nosepiece', 'Label').connect(
+            self.update_fov_size)
 
-        settings = {"rot": 0, "mirror_x": False, "mirror_y": True}
-        self.preview = Preview(mmcore=self.mmc, acq=True, settings=settings)
+        settings = {"rot": 0, "mirror_x": True, "mirror_y": False}
+        self.preview = Preview(mmcore=self.mmc, acq=True, settings=settings, name="prev_2")
         # self.preview_2 = Preview(mmcore=self.mmc, acq=True, view_channel=1)
 
         self.view.overview.button.pressed.connect(self.run_overview)
@@ -64,10 +68,21 @@ class Controller(QObject):
         self.analysis_finished.connect(self._load_pos)
         self.mmc.mda.events.sequenceCanceled.connect(self.cancel_mda)
 
+    # def report_change(self, name, prop, value):
+    #     print(name, prop, value)
+
+    def update_fov_size(self, obj):
+        pix = self.mmc.getImageWidth()
+        um = self.mmc.getPixelSizeUm()
+        print('Changed OBJ', pix, um)
+        self.fov_select.overview.update_fov_size(pix*um)
+
+
     def run_overview(self):
         self.mmc.stopSequenceAcquisition()
         overview_mda = self.model.overview.mda
-        overview_mda = overview_mda.replace(stage_positions=())
+        current_pos = self.mmc.getXYPosition()
+        overview_mda = overview_mda.replace(stage_positions=[(current_pos[0], current_pos[1])])
         self.mmc.setConfig(self.model.config.objective_group,
                            self.model.overview.parameters.objective)
         self.path = Path(self.view.save_info.save_dir.text()) / \
@@ -83,7 +98,7 @@ class Controller(QObject):
         self.fov_select.show()
 
     def rcv_fovs(self, fovs: 'List[List[np.ndarray]]'):
-        print("FOVs received in EDA GUI")
+        print("FOVs received in EDA GUI", len(fovs))
         scan_mda = self.model.scan.mda
         all_fovs = [item for sublist in fovs for item in sublist]
         all_fovs = [(item[1], item[0]) for item in all_fovs]

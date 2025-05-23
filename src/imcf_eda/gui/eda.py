@@ -197,9 +197,9 @@ class EDAGUI(QWidgetRestore):
 class QOverview(QWidgetRestore):
     new_fovs = Signal(list)
 
-    def __init__(self, data_dir=None, fov_size: float = 260.7):
+    def __init__(self, data_dir=None, fov_size: float = 260.7, ov_size:float = 3912.):
         super().__init__()
-        self.overview = Overview(fov_size=fov_size)
+        self.overview = Overview(fov_size=fov_size, overview_size=ov_size)
         self.lay = QVBoxLayout()
         self.setLayout(self.lay)
         self.lay.addWidget(self.overview.canvas.native)
@@ -222,18 +222,14 @@ class QOverview(QWidgetRestore):
         scale = [metadata["frame_metadatas"][0]["pixel_size_um"],
                  metadata["frame_metadatas"][0]["pixel_size_um"]]
         print(scale)
-        if len(data.shape) == 4:
-            shape = data.shape
-        else:
-            shape = [1]
+
+        data = np.squeeze(data)
+        if len(data.shape) == 2:
+            data = np.expand_dims(data, 0)
+        shape = data.shape
         # The offset directions here might be wrong
         pos = [(metadata["frame_metadatas"][i]['position']['x'] + settings.x_offset,
                 metadata["frame_metadatas"][i]['position']['y'] + settings.y_offset) for i in range(shape[0])]
-        print(pos)
-        if len(data.shape) == 4:
-            data = data[:, 0, :, :]
-        elif len(data.shape) == 2:
-            data = np.expand_dims(data, 0)
         self.overview.update_data(pos, data, scale)
 
 

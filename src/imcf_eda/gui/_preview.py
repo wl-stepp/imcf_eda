@@ -24,8 +24,8 @@ class Preview(QWidgetRestore):
     new_mask = QtCore.Signal(np.ndarray)
 
     def __init__(self, parent: QWidget | None = None, mmcore: CMMCorePlus | None = None,
-                 key_listener: QObject | None = None, acq: bool = False, view_channel: int = 0, settings: dict = None):
-        super().__init__(parent=parent)
+                 key_listener: QObject | None = None, acq: bool = False, view_channel: int = 0, settings: dict = None, name:str=''):
+        super().__init__(parent=parent, name=name)
         self._mmc = mmcore
         self.current_frame = None
         if settings is None:

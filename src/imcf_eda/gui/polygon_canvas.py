@@ -1,15 +1,73 @@
 import numpy as np
 from vispy import scene
 from vispy.scene import visuals
+from vispy.scene.cameras import PanZoomCamera
+from vispy.visuals.transforms import MatrixTransform
 
 CLICK_DISTANCE = 50
+
+class RotatedPanZoomCamera(PanZoomCamera):
+    def __init__(self, rotation_angle=0, **kwargs):
+        super().__init__(**kwargs)
+        self._rotation_angle = rotation_angle
+        self._setup_rotation()
+        
+    def _setup_rotation(self):
+        """Apply rotation to the camera's view matrix"""
+        angle_rad = np.radians(self._rotation_angle)
+        
+        # Create rotation matrix
+        cos_a, sin_a = np.cos(angle_rad), np.sin(angle_rad)
+        rotation_matrix = np.array([
+            [-cos_a, -sin_a, 0, 0],
+            [sin_a, -cos_a, 0, 0],
+            [0, 0, 1, 0],
+            [0, 0, 0, 1]
+        ], dtype=np.float32)
+        
+        # Apply rotation to the view transform
+        self.pre_transform = MatrixTransform(rotation_matrix)
+        
+    def set_rotation(self, angle):
+        """Change the rotation angle"""
+        self._rotation_angle = angle
+        self._setup_rotation()
+        self.view_changed()
+
+    def pan(self, *args, **kwargs):
+        """
+        Override pan to account for coordinate system rotation.
+        Pan movements need to be counter-rotated so they feel natural.
+        """
+        if len(args) >= 1:
+            # Get the pan vector (in screen coordinates)
+            pan_vec = args[0]
+            if hasattr(pan_vec, '__len__') and len(pan_vec) >= 2:
+                # Counter-rotate the pan vector to match the flipped rotation matrix
+                angle_rad = -np.radians(self._rotation_angle)  # Negative to counter-rotate
+                cos_a, sin_a = np.cos(angle_rad), np.sin(angle_rad)
+                
+                x, y = pan_vec[0], pan_vec[1]
+                rotated_x = -cos_a * x + sin_a * y
+                rotated_y = -sin_a * x - cos_a * y
+                
+                # Create new args with rotated pan vector
+                new_args = list(args)
+                new_args[0] = [rotated_x, rotated_y]
+                args = tuple(new_args)
+        
+        # Call parent pan with rotated coordinates
+        super().pan(*args, **kwargs)
+    
 
 class InteractiveCanvas:
     def __init__(self):
         # Create a canvas
         self.canvas = scene.SceneCanvas(self, keys='interactive', show=True)
         self.view = self.canvas.central_widget.add_view()
-        self.view.camera = 'panzoom'
+        self.view.camera = RotatedPanZoomCamera(rotation_angle=90)
+        self.view.camera.elevation = 0  # Keep flat
+        self.view.camera.flip = (False, True, False)
 
         # Add a scatter plot
         self.scatter = visuals.Markers(face_color='white', edge_color = 'red', size=10)
@@ -68,6 +126,7 @@ class InteractiveCanvas:
         self.dragging_point = None
 
     def on_mouse_move(self, event):
+        event
         if self.dragging_point is not None:
             pos = event.pos
             tr = self.canvas.scene.node_transform(self.view.scene)
@@ -76,6 +135,7 @@ class InteractiveCanvas:
             self.update_visuals()
 
     def on_mouse_double_click(self, event):
+        print(event.pos)
         if event.button == 1:  # Left mouse button
             pos = event.pos
             tr = self.canvas.scene.node_transform(self.view.scene)

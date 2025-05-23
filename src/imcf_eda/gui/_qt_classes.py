@@ -37,11 +37,11 @@ class QWidgetRestore(QtWidgets.QWidget):
     Also closes all the other windows that are open in the application.
     """
 
-    def __init__(self, parent=None, close_all=False):
+    def __init__(self, parent=None, close_all=False, name=''):
         """Load the settings in the registry an reset position. If no present, use default."""
         super().__init__(parent=parent)
         self.close_all = close_all
-        self.qt_settings = QtCore.QSettings("EDA", self.__class__.__name__)
+        self.qt_settings = QtCore.QSettings("EDA", self.__class__.__name__ + "_" + name)
         # Initial window size/pos last saved. Use default values for first time
         self.resize(self.qt_settings.value("size", QtCore.QSize(270, 225)))
         self.move(self.qt_settings.value("pos", QtCore.QPoint(50, 50)))

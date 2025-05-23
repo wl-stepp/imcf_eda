@@ -13,7 +13,7 @@ A: Add Polygon
 
 class Overview(InteractiveCanvas):
     def __init__(self, data: np.ndarray | None = None, scale: float = 1., pos: list | None = None,
-                 fov_size: float = 260.7):
+                 fov_size: float = 260.7, overview_size: float = 3912.):
         super().__init__()
         self.fovs = []
         self.images = []
@@ -21,10 +21,10 @@ class Overview(InteractiveCanvas):
         self.fov_size = fov_size
         self.current = Rectangle(center=(0, 0), border_color='#00CCCC',
                                  border_width=3,
-                                 width=self.fov_size, height=self.fov_size,
+                                 width=overview_size, height=overview_size,  #4x start config
                                  parent=self.view.scene, color=None)
         self.view.camera.aspect = 1
-        # self.view.camera.
+
         self.text = scene.visuals.Text(HELP_TEXT, color='white', font_size=12, parent=self.canvas.scene,
                                        anchor_x="left", anchor_y="bottom")
         self.text.transform = transforms.STTransform(translate=(5, 5))
@@ -34,6 +34,8 @@ class Overview(InteractiveCanvas):
         for image in self.images:
             image.parent = None
         self.images = []
+        print(data.shape)
+        print(pos)
         for this_pos, data in zip(pos, data):
             clims = (data.min(), data.max())
             self.images.append(scene.visuals.Image(data, parent=self.view.scene,
@@ -46,15 +48,18 @@ class Overview(InteractiveCanvas):
                              10])
             self.images[-1].transform = trans
 
-        min_x = min([x[1] - data.shape[0]*abs(scale[0]/2) for x in pos])
-        max_x = max([x[1] + data.shape[0]*abs(scale[0]/2) for x in pos])
-        min_y = min([x[0] - data.shape[1]*abs(scale[1]/2) for x in pos])
-        max_y = max([x[0] + data.shape[1]*abs(scale[1]/2) for x in pos])
-        self.view.camera.rect = [min_x, min_y, max_x-min_x, max_y-min_y]
+        min_y = min([x[1] - data.shape[0]*abs(scale[0]/2) for x in pos])
+        max_y = max([x[1] + data.shape[0]*abs(scale[0]/2) for x in pos])
+        min_x = min([x[0] - data.shape[1]*abs(scale[1]/2) for x in pos])
+        max_x = max([x[0] + data.shape[1]*abs(scale[1]/2) for x in pos])
+        print('Posotion', pos)
+        print(min_y)
+        print(min_x)
+        self.view.camera.rect = (max_y, min_x, max_y-min_y, max_x-min_x)
 
     def update_fov_size(self, fov_size):
         # TODO implement this to change when the objective in the scan settings change
-        self.fov_size = fov_size
+        # self.fov_size = fov_size
         self.current.width = fov_size
         self.current.height = fov_size
 
@@ -87,6 +92,7 @@ class Overview(InteractiveCanvas):
 
     def on_key_press(self, event):
         print(f"Key pressed: {event.key}")
+        print(self.view.camera.rect)
         if event.key == 'Enter':
             self.update_fovs()
         super().on_key_press(event)
