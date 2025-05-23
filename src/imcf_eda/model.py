@@ -19,21 +19,21 @@ class DisplaySettings:
 class ConfigSettings:
     # "C:/Program Files/Micro-Manager-2.0.3_June24/CSU-W1C_4dualcam_piezo.cfg"
     # IMCF
-    mm_config: str | None = "C:\Program Files\Micro-Manager-2.0.3_June24\CSU-W1C_4dualcam_piezo_BF.cfg"
-    objective_group: str = "4-Objective"
-    channel_group: str = "3-Channel"
-    corse_z_stage: str = "ZDrive (Nosepiece)"
-    default_analyser_channel_idx = 8
+    # mm_config: str | None = "C:\Program Files\Micro-Manager-2.0.3_June24\CSU-W1C_4dualcam_piezo_BF.cfg"
+    # objective_group: str = "4-Objective"
+    # channel_group: str = "3-Channel"
+    # corse_z_stage: str = "ZDrive (Nosepiece)"
+    # default_analyser_channel_idx = 8
     # DEMO
-    # mm_config: str | None = "/opt/micro-manager/MMConfig_demo.cfg"
-    # objective_group: str = "Objective"
-    # channel_group: str = "Channel"
-    # corse_z_stage: str = "Z"
-    # objectives: tuple[str, ...] = ()
-    # channels: tuple[str, ...] = ()
-    # pixel_sizes: tuple[str, ...] = ()
-    # display: DisplaySettings = field(default_factory=DisplaySettings)
-    # default_analyser_channel_idx = 0
+    mm_config: str | None = "/opt/micro-manager/MMConfig_imcf.cfg"
+    objective_group: str = "Objective"
+    channel_group: str = "Channel"
+    corse_z_stage: str = "Z"
+    objectives: tuple[str, ...] = ()
+    channels: tuple[str, ...] = ()
+    pixel_sizes: tuple[str, ...] = ()
+    display: DisplaySettings = field(default_factory=DisplaySettings)
+    default_analyser_channel_idx = 0
 
     camera_setting: str = "2-Camera Mode"
     camera_single: str = "1-Single Camera"
@@ -73,18 +73,23 @@ pixel_sizes = settings.pixel_sizes
 channels = settings.channels
 analyser_channels = settings.analyser_channels
 
+
 @guiclass
 class OverviewSettings:
     fov_size: float = 260.7
+    x_offset: Annotated[float, {'widget_type': "LineEdit"}] = -44.4
+    y_offset: Annotated[float, {'widget_type': "LineEdit"}] = 102.7
     objective:  Literal[
         objectives  # type:ignore
     ] = settings.objectives[0]
+
 
 @dataclass
 class OverviewMDASettings:
     parameters: OverviewSettings = field(default_factory=OverviewSettings)
     mda: useq.MDASequence = useq.MDASequence(
         channels=[{"config": "Brightfield", "exposure": 50.0, "group": settings.channel_group}])
+
 
 @guiclass
 class ScanSettings:
@@ -114,8 +119,8 @@ class AnalyserSettings:
                        # "unet2d_vish_v4/keras_weights.hdf5"
                        # "stardist2D_vish_v3/keras.h5"
                        "saures_stardist2D_v17/saures_stardist2D_v17_keras.h5"
-                   #    "unet2d_vish_v8\weights_best.hdf5"
-                   )
+                       #    "unet2d_vish_v8\weights_best.hdf5"
+                       )
     tile_size: int = 128
 
     def __post_init__(self):
@@ -125,7 +130,7 @@ class AnalyserSettings:
 @guiclass
 class AcquisitionSettings:
     min_border_distance: float = 1.
-    z_offset: Annotated[float, {'widget_type': "LineEdit"}] = 0 # 77.9
+    z_offset: Annotated[float, {'widget_type': "LineEdit"}] = 0  # 77.9
     x_offset: Annotated[float, {'widget_type': "LineEdit"}] = 13.2
     y_offset: Annotated[float, {'widget_type': "LineEdit"}] = 33.7
     # ('100x', '10x', '25x', '40x', '4x', '60x')
@@ -140,14 +145,13 @@ class AcquisitionSettings:
 
     def __init__(self):
         try:
-            with open(Path(__file__).parents[-2]/ 'mic_settings.yaml', 'r') as file:
+            with open(Path(__file__).parents[-2] / 'mic_settings.yaml', 'r') as file:
                 settings = yaml.safe_load(file)
             self.z_offset = settings['offsets']['100x']['z']
             self.x_offset = settings['offsets']['100x']['x']
             self.y_offset = settings['offsets']['100x']['y']
         except:
             print('Could not load offsets from mic_settings.yaml file')
-
 
 
 @dataclass
@@ -168,7 +172,6 @@ class SaveInfo:
     save_name: str = datetime.now().strftime("%y%m%d") + '_000'
     format: str = "ome-zarr"
     should_save: bool = True
-
 
 
 @dataclass

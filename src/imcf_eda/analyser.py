@@ -1,5 +1,8 @@
+from __future__ import annotations
+
 from pydantic import BaseModel
 from pathlib import Path
+import tensorflow as tf
 
 from pymmcore_plus.metadata.schema import FrameMetaV1
 
@@ -13,7 +16,6 @@ from useq import MDAEvent, MDASequence
 from psygnal import SignalGroup
 
 from skimage import morphology, measure, transform
-import tensorflow as tf
 
 from imcf_eda.events import EventHub
 from imcf_eda.model import AnalyserSettings
@@ -242,7 +244,7 @@ class MIPWorker():
         network_output = transform.rotate(network_output,
                                           self.settings.orientation.rotation)
 
-        #SIMULATION
+        # SIMULATION
         # if np.random.random() < 0.95:
         #     network_output = np.zeros_like(network_output)
 

@@ -16,6 +16,7 @@ import json
 from imcf_eda.actuator import SpatialActuator
 from imcf_eda.analyser import MIPAnalyser
 from imcf_eda.interpreter import PositionInterpreter
+from imcf_eda.writer import IMCFWriter
 import time
 from imcf_eda.events import EventHub
 
@@ -45,8 +46,11 @@ class Controller(QObject):
         self.analyser = None
         self.interpreter = None
 
-        self.fov_select = QOverview(fov_size=self.model.overview.parameters.fov_size)
+        self.fov_select = QOverview(
+            fov_size=self.model.overview.parameters.fov_size)
         self.fov_select.new_fovs.connect(self.rcv_fovs)
+        self.mmc.events.XYStagePositionChanged.connect(
+            self.fov_select.overview.update_position)
 
         settings = {"rot": 0, "mirror_x": False, "mirror_y": True}
         self.preview = Preview(mmcore=self.mmc, acq=True, settings=settings)
@@ -69,12 +73,13 @@ class Controller(QObject):
         self.path = Path(self.view.save_info.save_dir.text()) / \
             self.view.save_info.save_name.text().split(".")[0]
         self.path = self.increment_path(self.path, 'overview.ome.zarr')
-        self.writer = handlers.OMEZarrWriter(
-            self.path / "overview.ome.zarr", overwrite=True)
+        self.writer = IMCFWriter(self.path / "overview.ome.zarr")
         print(overview_mda)
         self.mmc.run_mda(overview_mda, block=True, output=self.writer)
         self.fov_select.setWindowTitle("Overview")
-        self.fov_select.load_data(self.path/"overview.ome.zarr")
+        self.fov_select.load_data(
+            self.path/"overview.ome.zarr",
+            settings=self.model.overview.parameters)
         self.fov_select.show()
 
     def rcv_fovs(self, fovs: 'List[List[np.ndarray]]'):
@@ -90,7 +95,6 @@ class Controller(QObject):
         with open(path / "scan_seq.json", "w") as file:
             json.dump(self.model.scan.mda.model_dump(), file)
         self.view.tabs.setCurrentIndex(1)
-        
 
     def start(self):
         if self.view.do_analyse.isChecked():
@@ -116,7 +120,7 @@ class Controller(QObject):
         if self.view.do_scan.isChecked():
             self.mmc.mda.events.sequenceFinished.connect(self.scan_cleanup)
             self.actuator.scan()
-        
+
     def scan_cleanup(self, _):
         self.mmc.mda.events.sequenceFinished.disconnect(self.scan_cleanup)
         time.sleep(1)
@@ -156,7 +160,7 @@ class Controller(QObject):
         self.actuator.settings.acquisition.mda = self.view.acquisition.mda.value()
         self.mmc.mda.events.sequenceFinished.connect(self.acquire_cleanup)
         self.actuator.acquire(path / "acquisition.ome.zarr")
-    
+
     def acquire_cleanup(self, _):
         self.mmc.mda.events.sequenceFinished.disconnect(self.acquire_cleanup)
         self.prog.deleteLater()
