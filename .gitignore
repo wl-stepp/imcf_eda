@@ -3,5 +3,5 @@ models/
 __pycache__/
 build/
 
-*egg-info/
+*egg-info*/
 *F:/

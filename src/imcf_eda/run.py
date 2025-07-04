@@ -12,7 +12,10 @@ if __name__ == "__main__":
     import sys
     from pymmcore_plus import CMMCorePlus
     from qtpy.QtWidgets import QApplication
-    from imcf_eda.convenience import init_microscope, set_dark
+    from imcf_eda.convenience import init_microscope, set_dark, exception_handler
+
+    sys.excepthook = exception_handler
+    
     app = QApplication([])
     set_dark(app)
     mmc = CMMCorePlus().instance()

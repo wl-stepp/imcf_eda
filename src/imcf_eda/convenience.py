@@ -7,7 +7,7 @@ if TYPE_CHECKING:
 def init_microscope(mmc, settings: ConfigSettings | None = None):
     print("settings: ", settings)
     if settings is None:
-        mmc.loadSystemConfiguration('/opt/micro-manager/MMConfig_demo.cfg')
+        mmc.loadSystemConfiguration('/usr/local/lib/micro-manager/MMConfig_demo.cfg')
         mmc.setProperty("Camera", "OnCameraCCDXSize", 9*256)
         mmc.setProperty("Camera", "OnCameraCCDYSize", 9*256)
         print("camera set to 9*256 pixel")
@@ -58,3 +58,33 @@ def set_dark(app: QApplication):
     dark_palette.setColor(QPalette.Disabled, QPalette.Text, Qt.darkGray)
     dark_palette.setColor(QPalette.Disabled, QPalette.Light, QColor(53, 53, 53))
     app.setPalette(dark_palette)
+
+
+import sys
+import traceback
+from qtpy.QtWidgets import QMessageBox
+
+
+def exception_handler(exc_type, exc_value, exc_traceback):
+    """Handle exceptions without crashing the App"""
+    if issubclass(exc_type, KeyboardInterrupt):
+        # Allow Ctrl+C to work normally
+        sys.__excepthook__(exc_type, exc_value, exc_traceback)
+        return
+    
+    # Format the exception
+    error_msg = "".join(traceback.format_exception(exc_type, exc_value, exc_traceback))
+    
+    # Log the error (optional)
+    print(f"Uncaught exception: {error_msg}")
+    
+    # Show error dialog to user
+    msg = QMessageBox()
+    msg.setIcon(QMessageBox.Critical)
+    msg.setWindowTitle("Error")
+    msg.setText("An unexpected error occurred:")
+    msg.setDetailedText(error_msg)
+    msg.setStandardButtons(QMessageBox.Ok)
+    msg.setMinimumSize(500, 300)
+    msg.exec_()
+
