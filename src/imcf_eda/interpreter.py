@@ -62,7 +62,7 @@ class PositionInterpreter():
                                          padding = self.settings.min_border_distance,
                                          plot=False)
 
-        z = self.mmc.getPosition() + self.settings.z_offset
+        z = self.mmc.getPosition() + float(self.settings.z_offset)
         squares = [[pos[0] + fov_size/2 - self.settings.min_border_distance,
                     pos[1] + fov_size/2 - self.settings.min_border_distance]
                    for pos in squares]

@@ -19,21 +19,21 @@ class DisplaySettings:
 class ConfigSettings:
     # "C:/Program Files/Micro-Manager-2.0.3_June24/CSU-W1C_4dualcam_piezo.cfg"
     # IMCF
-    mm_config: str | None = "C:\Program Files\Micro-Manager-2.0.3_June24\CSU-W1C_4dualcam_piezo_BF.cfg"
-    objective_group: str = "4-Objective"
-    channel_group: str = "3-Channel"
-    corse_z_stage: str = "ZDrive (Nosepiece)"
-    default_analyser_channel_idx = 8
+    # mm_config: str | None = "C:\Program Files\Micro-Manager-2.0.3_June24\CSU-W1C_4dualcam_piezo_BF.cfg"
+    # objective_group: str = "4-Objective"
+    # channel_group: str = "3-Channel"
+    # corse_z_stage: str = "ZDrive (Nosepiece)"
+    # default_analyser_channel_idx = 8
     # DEMO
-    # mm_config: str | None = "/opt/micro-manager/MMConfig_imcf.cfg"
-    # objective_group: str = "Objective"
-    # channel_group: str = "Channel"
-    # corse_z_stage: str = "Z"
-    # objectives: tuple[str, ...] = ()
-    # channels: tuple[str, ...] = ()
-    # pixel_sizes: tuple[str, ...] = ()
-    # display: DisplaySettings = field(default_factory=DisplaySettings)
-    # default_analyser_channel_idx = 0
+    mm_config: str | None = "/usr/local/lib/micro-manager/MMConfig_demo.cfg"
+    objective_group: str = "Objective"
+    channel_group: str = "Channel"
+    corse_z_stage: str = "Z"
+    objectives: tuple[str, ...] = ()
+    channels: tuple[str, ...] = ()
+    pixel_sizes: tuple[str, ...] = ()
+    display: DisplaySettings = field(default_factory=DisplaySettings)
+    default_analyser_channel_idx = 0
 
     camera_setting: str = "2-Camera Mode"
     camera_single: str = "1-Single Camera"
@@ -147,9 +147,9 @@ class AcquisitionSettings:
         try:
             with open(Path(__file__).parents[-2] / 'mic_settings.yaml', 'r') as file:
                 settings = yaml.safe_load(file)
-            self.z_offset = settings['offsets']['100x']['z']
-            self.x_offset = settings['offsets']['100x']['x']
-            self.y_offset = settings['offsets']['100x']['y']
+            self.z_offset = float(settings['offsets']['100x']['z'])
+            self.x_offset = float(settings['offsets']['100x']['x'])
+            self.y_offset = float(settings['offsets']['100x']['y'])
         except:
             print('Could not load offsets from mic_settings.yaml file')
 
