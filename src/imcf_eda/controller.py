@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 from imcf_eda.gui.eda import QOverview
 from imcf_eda.gui.progress import MDAProgress
 import numpy as np
-from threading import Thread
+from threading import Thread, Lock
 from pathlib import Path
 import json
 import yaml
@@ -60,6 +60,8 @@ class Controller(QObject):
         settings = {"rot": 0, "mirror_x": True, "mirror_y": False}
         self.preview = Preview(mmcore=self.mmc, acq=True, settings=settings, name="prev_2")
         # self.preview_2 = Preview(mmcore=self.mmc, acq=True, view_channel=1)
+        
+        self.lock = Lock()
 
         self.view.overview.button.pressed.connect(self.run_overview)
         self.view.scan.oil_btn.pressed.connect(self.add_oil)
@@ -140,6 +142,7 @@ class Controller(QObject):
 
     def scan_cleanup(self, _):
         self.mmc.mda.events.sequenceFinished.disconnect(self.scan_cleanup)
+        self.lock.release()
         time.sleep(1)
         self.prog.deleteLater()
         self.scan_finished.emit()
@@ -164,6 +167,7 @@ class Controller(QObject):
         self.model.acquisition.mda = self.acq_seq
         self.analysis_finished.emit()
         self.view.tabs.setCurrentIndex(3)
+        self.lock.release()
 
     def acquire(self):
         print("ACQUIRE")
@@ -185,8 +189,10 @@ class Controller(QObject):
         if self.main_overview:
             self.main_overview.setWindowTitle("Preview")
         print("Acquistion Done")
+        self.lock.release()
 
     def scan_thr(self):
+        self.lock.acquire()
         self.preview.show()
         # self.preview_2.show()
         self.preview.setWindowTitle("Scan SubChannel 0")
@@ -199,6 +205,7 @@ class Controller(QObject):
         self.scan_thread.start()
 
     def analyse_thr(self):
+        self.lock.acquire()
         if not self.view.do_analyse.isChecked():
             self.analysis_finished.emit()
             return
@@ -212,6 +219,7 @@ class Controller(QObject):
             pass
 
     def acquire_thr(self):
+        self.lock.acquire()
         self.preview.setWindowTitle("Acquisition SubChannel 0")
         if self.main_overview:
             self.main_overview.setWindowTitle("Acquisition SubChannel 1")

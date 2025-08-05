@@ -58,7 +58,6 @@ class SpatialActuator():
 
 
     def scan_cleanup(self, _):
-        self.mmc.mda.events.sequenceFinished.disconnect(self.scan_finished)
         with open(self.save_dir / "scan.ome.zarr/eda_seq.json", "w") as file:
             json.dump(self.settings.scan.mda.model_dump(), file)
         print("Going back to z", self.orig_pos_z)
