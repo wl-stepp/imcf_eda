@@ -12,6 +12,7 @@ import numpy as np
 from threading import Thread
 from pathlib import Path
 import json
+import yaml
 
 from imcf_eda.actuator import SpatialActuator
 from imcf_eda.analyser import MIPAnalyser
@@ -125,6 +126,7 @@ class Controller(QObject):
         self.mmc.stopSequenceAcquisition()
         path = Path(self.view.save_info.save_dir.text()) / \
             self.view.save_info.save_name.text().split(".")[0]
+        self._save_settings(self.model, path/'settings.yaml')
         self.analyser = MIPAnalyser(self.mmc, self.event_hub,
                                     self.model.analyser, path)
         self.interpreter = PositionInterpreter(self.mmc, self.event_hub,
@@ -304,3 +306,7 @@ class Controller(QObject):
                     stage_positions=pos)
             self.view.acquisition.mda.setValue(
                 self.view.acquisition.settings.mda)
+
+    def _save_settings(self, settings, path):
+        with open(path, 'w') as file:
+            yaml.dump(settings.as_dict(), file, default_flow_style=False)
