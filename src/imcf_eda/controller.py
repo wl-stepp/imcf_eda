@@ -118,7 +118,7 @@ class Controller(QObject):
     def start(self):
         path = Path(self.view.save_info.save_dir.text()) / \
             self.view.save_info.save_name.text().split(".")[0]
-        self.logger = setup_logging(path/'output.log')
+        self.logger = setup_logging(path/'output.log', force_reconfigure=True)
         if self.view.do_analyse.isChecked():
             self.scan_finished.connect(self.analyse_thr)
         if self.view.do_acquire.isChecked():
