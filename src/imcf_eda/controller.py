@@ -26,7 +26,7 @@ from useq import MDASequence
 
 from imcf_eda.gui._preview import Preview
 from imcf_eda.gui._qt_classes import PromptWindow
-
+from imcf_eda.logger import setup_logging
 
 class Controller(QObject):
     scan_finished = Signal()
@@ -46,6 +46,7 @@ class Controller(QObject):
         self.actuator = None
         self.analyser = None
         self.interpreter = None
+        self.lock = Lock()
 
         self.fov_select = QOverview(
             fov_size=self.model.overview.parameters.fov_size, 
@@ -61,7 +62,7 @@ class Controller(QObject):
         self.preview = Preview(mmcore=self.mmc, acq=True, settings=settings, name="prev_2")
         # self.preview_2 = Preview(mmcore=self.mmc, acq=True, view_channel=1)
         
-        self.lock = Lock()
+        self.logger = None
 
         self.view.overview.button.pressed.connect(self.run_overview)
         self.view.scan.oil_btn.pressed.connect(self.add_oil)
@@ -115,6 +116,9 @@ class Controller(QObject):
         self.view.tabs.setCurrentIndex(1)
 
     def start(self):
+        path = Path(self.view.save_info.save_dir.text()) / \
+            self.view.save_info.save_name.text().split(".")[0]
+        self.logger = setup_logging(path/'output.log')
         if self.view.do_analyse.isChecked():
             self.scan_finished.connect(self.analyse_thr)
         if self.view.do_acquire.isChecked():
