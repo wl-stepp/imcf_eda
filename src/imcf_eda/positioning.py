@@ -167,26 +167,82 @@ def cover_with_squares_ilp(points, square_size, padding, plot=False):
     solution = [(x, y)
                 for x in grid_x for y in grid_y if square_vars[x][y].varValue == 1]
     print(time.perf_counter() - t0)
+
+    print("Optimize square positions")
+    optimized_solution = []
+    
+    for square_x, square_y in solution:
+        # Find all points covered by this square
+        covered_points = []
+        for px, py in points:
+            if (square_x + padding <= px <= square_x + square_size - padding and
+                square_y + padding <= py <= square_y + square_size - padding):
+                covered_points.append((px, py))
+        
+        if covered_points:
+            # Optimize position for these specific points
+            best_pos = optimize_square_position(covered_points, square_size, padding)
+            optimized_solution.append(best_pos)
+        else:
+            optimized_solution.append((square_x, square_y))
+
     if plot:
-        plot_squares(points, square_size, solution)
-    return solution
+        import matplotlib.pyplot as plt
+        plot_squares(points, square_size, solution, 'red')
+        plot_squares(points, square_size, optimized_solution, 'blue')
+        plt.show()
 
+    return optimized_solution
 
-def plot_squares(points, square_size, squares):
+from scipy.optimize import minimize
+def optimize_square_position(covered_points, square_size, padding):
+    
+    points = np.array(covered_points)
+    
+    def objective(pos):
+        x, y = pos
+        min_border_distances = []
+        
+        for px, py in points:
+            # Check if point is still covered
+            if not (x + padding <= px <= x + square_size - padding and
+                    y + padding <= py <= y + square_size - padding):
+                return 1e6  # Huge penalty if point not covered
+            
+            # Calculate distance to borders
+            dist_to_left = px - (x + padding)
+            dist_to_right = (x + square_size - padding) - px
+            dist_to_bottom = py - (y + padding)
+            dist_to_top = (y + square_size - padding) - py
+            
+            min_border_dist = min(dist_to_left, dist_to_right, dist_to_bottom, dist_to_top)
+            min_border_distances.append(min_border_dist)
+        
+        # Maximize the minimum border distance (minimize negative)
+        return -min(min_border_distances)
+    
+    # Initial guess: centroid of points
+    initial_x = np.mean(points[:, 0]) - square_size/2
+    initial_y = np.mean(points[:, 1]) - square_size/2
+    
+    result = minimize(objective, [initial_x, initial_y], method='SLSQP')
+    
+    return tuple(result.x)
+
+def plot_squares(points, square_size, squares, color):
     import matplotlib.pyplot as plt
-    plt.scatter(*zip(*points), c='blue', label='Points')
+    plt.scatter(*zip(*points), c=color, label='Points')
     offset = AcquisitionSettings().min_border_distance
     for (x, y) in squares:
         plt.gca().add_patch(plt.Rectangle((x-offset, y-offset),
                                           square_size + offset*2, square_size + offset*2,
-                                          fill=None, edgecolor='red', linewidth=2))
+                                          fill=None, edgecolor=color, linewidth=2))
 
     plt.xlabel('X')
     plt.ylabel('Y')
     plt.legend()
     plt.title('Points and Covering Squares')
     plt.axis('equal')
-    plt.show()
 
 
 if __name__ == "__main__":

@@ -67,6 +67,8 @@ class PositionInterpreter():
         squares = [[pos[0] + fov_size/2 - self.settings.min_border_distance,
                     pos[1] + fov_size/2 - self.settings.min_border_distance]
                    for pos in squares]
+        
+        squares = self.optimize_position_order(squares)
 
         with open(self.save_dir / "imaging_positions.csv",
                   "w", newline='') as file:
@@ -87,6 +89,26 @@ class PositionInterpreter():
     def reset(self):
         self.positions = []
 
-
-    # def analysis_finished(self):
-    #     self.is_analysis_finished = True
+    def optimize_position_order(self, positions):
+        if len(positions) <= 1:
+            return positions
+        
+        pos_array = np.array(positions)
+        
+        unvisited = list(range(len(positions)))
+        ordered_indices = []
+        
+        current_idx = 0
+        ordered_indices.append(current_idx)
+        unvisited.remove(current_idx)
+        
+        # Find nearest neighbor for each subsequent position
+        while unvisited:
+            current_pos = pos_array[current_idx]
+            distances = [np.linalg.norm(pos_array[idx] - current_pos) for idx in unvisited]
+            nearest_idx = unvisited[np.argmin(distances)]
+            ordered_indices.append(nearest_idx)
+            unvisited.remove(nearest_idx)
+            current_idx = nearest_idx
+        
+        return [positions[i] for i in ordered_indices]
