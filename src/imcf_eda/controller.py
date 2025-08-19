@@ -119,6 +119,7 @@ class Controller(QObject):
         path = Path(self.view.save_info.save_dir.text()) / \
             self.view.save_info.save_name.text().split(".")[0]
         self.logger = setup_logging(path/'output.log', force_reconfigure=True)
+        self.orig_exposure = self.mmc.getExposure()
         if self.view.do_analyse.isChecked():
             self.scan_finished.connect(self.analyse_thr)
         if self.view.do_acquire.isChecked():
@@ -149,6 +150,9 @@ class Controller(QObject):
         self.lock.release()
         time.sleep(1)
         self.prog.deleteLater()
+        print('Exposure before cleanup', self.mmc.getExposure())
+        self.mmc.setExposure(self.orig_exposure)
+        print('after', self.mmc.getExposure())
         self.scan_finished.emit()
 
     def cancel_mda(self):
@@ -194,6 +198,7 @@ class Controller(QObject):
         self.actuator.reset_pos()
         if self.main_overview:
             self.main_overview.setWindowTitle("Preview")
+        self.mmc.setExposure(self.orig_exposure)
         print("Acquistion Done")
         self.lock.release()
 
