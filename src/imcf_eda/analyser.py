@@ -222,16 +222,16 @@ class MIPWorker():
 
     def post_process_net_out(self, network_output: np.ndarray):
         tile_size = self.tile_size
-        border_size = 9
-        # Remove the 9x9 pixel area at each intersection
-        for i in range(1, 9):
-            for j in range(1, 9):
-
-                x_start = i * tile_size - border_size // 2
-                y_start = j * tile_size - border_size // 2
-                # Set the 9x9 region to zero (or any background value, e.g., the mean of neighbors)
-                network_output[x_start:x_start + border_size,
-                               y_start:y_start + border_size] = 0
+        # border_size = 9
+        # # Remove the 9x9 pixel area at each intersection
+        # for i in range(1, 9):
+        #     for j in range(1, 9):
+        #
+        #         x_start = i * tile_size - border_size // 2
+        #         y_start = j * tile_size - border_size // 2
+        #         # Set the 9x9 region to zero (or any background value, e.g., the mean of neighbors)
+        #         network_output[x_start:x_start + border_size,
+        #                        y_start:y_start + border_size] = 0
         network_output[network_output <
                        self.settings.threshold] = 0
         network_output[network_output >=
@@ -264,15 +264,15 @@ class MIPWorker():
         positions = [{'x': region.centroid[0], 'y': region.centroid[1], 'z': 0,
                       'score': 1, 'event': self.event} for region in regions]
         # FOR SIMULATION
-        positions = []
-        for _ in range(5):
-            x, y, score = np.random.randint(0, 2304, 3)
-            z = 0
-            positions.append({'x': x, 'y': y, 'z': z, 'score': score, 'event': self.event})
-        x, y, z, score = [0, 0, 0, 100]
-        positions.append({'x': x, 'y': y, 'z': z, 'score': score, 'event': self.event})
-        x, y, z, score = [0, 100, 0, 100]
-        positions.append({'x': x, 'y': y, 'z': z, 'score': score, 'event': self.event})
+        # positions = []
+        # for _ in range(5):
+        #     x, y, score = np.random.randint(0, 2304, 3)
+        #     z = 0
+        #     positions.append({'x': x, 'y': y, 'z': z, 'score': score, 'event': self.event})
+        # x, y, z, score = [0, 0, 0, 100]
+        # positions.append({'x': x, 'y': y, 'z': z, 'score': score, 'event': self.event})
+        # x, y, z, score = [0, 100, 0, 100]
+        # positions.append({'x': x, 'y': y, 'z': z, 'score': score, 'event': self.event})
         return positions
 
 
