@@ -95,13 +95,19 @@ class InteractiveCanvas:
     def update_visuals(self):
         # Update scatter plot
         scatter_points = [x for xs in self.points for x in xs]
-        self.scatter.set_data(np.array(scatter_points))
-
+        if scatter_points:
+            self.scatter.set_data(np.array(scatter_points))
+        else:
+            if hasattr(self, 'scatter') and self.scatter.parent is not None:
+                self.scatter.parent = None
+            self.scatter = visuals.Markers(face_color='white', edge_color = 'red', size=10)
+            self.view.add(self.scatter)
         # Update polygon if there are enough points to form a polygon
         for poly, points in enumerate(self.points):
             if len(points) > 2:
                 self.polygons[poly].pos = np.array(points)
                 self.polygons[poly].update()
+        self.canvas.update()
 
     def on_mouse_press(self, event):
         if event.button == 1:  # Left mouse button
@@ -174,6 +180,18 @@ class InteractiveCanvas:
             self.polygons.append(visuals.Polygon(color=None, border_color='red', border_width=5, parent=self.view.scene))
             # self.view.add(self.polygons[-1])
             self.new_poly = True
+        elif event.key == "R":
+            self.reset_polygons()
+
+    def reset_polygons(self):
+        for polygon in self.polygons:
+            polygon.parent = None
+        self.points = [[]]
+        self.polygons = [visuals.Polygon(color=None, border_color='red', border_width=5)]
+        self.view.add(self.polygons[0])
+        self.current_poly = 0
+        self.new_poly = False
+        self.update_visuals()
 
 
     def find_closest_edge(self, point):

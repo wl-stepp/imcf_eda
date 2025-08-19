@@ -8,6 +8,7 @@ from imcf_eda.gui.overview_fov import find_fovs
 HELP_TEXT = '''Double click: Add/delete point
 Enter: Calculate FOVs
 A: Add Polygon
+R: Reset
 '''
 
 
@@ -28,6 +29,10 @@ class Overview(InteractiveCanvas):
         self.text = scene.visuals.Text(HELP_TEXT, color='white', font_size=12, parent=self.canvas.scene,
                                        anchor_x="left", anchor_y="bottom")
         self.text.transform = transforms.STTransform(translate=(5, 5))
+
+        self.n_text = scene.visuals.Text('tiles: 0', color='white', font_size=12, parent=self.canvas.scene,
+                                       anchor_x="left", anchor_y="bottom")
+        self.n_text.transform = transforms.STTransform(translate=(5, 100))
 
     def update_data(self, pos, data, scale):
         print("UPDATING DATA")
@@ -98,6 +103,8 @@ class Overview(InteractiveCanvas):
         super().on_key_press(event)
         if event.key == 'A':
             self.reset_images()
+        elif event.key == 'R':
+            self.update_fovs()
 
     def fov_positions(self):
         return self.fovs
