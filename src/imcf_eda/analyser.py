@@ -211,8 +211,9 @@ class MIPWorker():
     def prepare_image(self, image: np.ndarray):
         """Here if we need to do some preprocessing."""
         image = image.astype(np.float32, copy=False)
-        image = (image - np.amin(image)) / \
-            (np.amax(image) - np.amin(image) + 1e-10)
+        low_percentile = np.percentile(image, 1.0)
+        high_percentile = np.percentile(image, 99.8)
+        image = (image - low_percentile) / (high_percentile - low_percentile + 1e-10)
         if self.model.layers[0].input_shape[0] is None:
             image = np.expand_dims(image, [0, -1])
         else:
