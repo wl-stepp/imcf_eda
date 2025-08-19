@@ -56,14 +56,14 @@ class ConfigSettings:
         self.channels = mmc.getAvailableConfigs(self.channel_group)
         self.pixel_sizes = mmc.getAvailablePixelSizeConfigs()
 
-        self.analyser_channels = []
+        self.analyser_channels = set()
         # for the analyser, the dual channels will be split up
         for channel in self.channels:
             if 'Dual' in channel:
-                self.analyser_channels.append(channel.split('-')[1])
-                self.analyser_channels.append(channel.split('-')[2])
+                self.analyser_channels.add(channel.split('-')[1])
+                self.analyser_channels.add(channel.split('-')[2])
             else:
-                self.analyser_channels.append(channel)
+                self.analyser_channels.add(channel)
         self.analyser_channels = tuple(self.analyser_channels)
 
 
