@@ -70,6 +70,8 @@ class MIPAnalyser():
             image = np.flip(image, -2)
         self.stack[event.index.get('c', 0), event.index.get('z', 0)] = image
         # Check if we have a full stack
+        if self.settings.save_slices:
+            self.writer.frameReady(image, event, metadata)
         if event.index.get('z', 0) == max(1, self.sizes.get('z', 0)) - 1:
             print("Full stack received!", self.stack.shape, "Computing MIP...")
             self.mip = np.max(self.stack[event.index.get('c', 0)], axis=0)

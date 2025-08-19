@@ -121,6 +121,7 @@ class AnalyserSettings:
                        "saures_stardist2D_v17/saures_stardist2D_v17_keras.h5"
                        #    "unet2d_vish_v8\weights_best.hdf5"
                        )
+    save_slices: bool = False
     tile_size: int = 128
 
     def __post_init__(self):
