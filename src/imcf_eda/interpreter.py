@@ -6,6 +6,7 @@ import numpy as np
 import json
 
 from pymmcore_plus import CMMCorePlus
+from useq import Position
 from psygnal import SignalGroup
 # For solving the positions
 from imcf_eda.positioning import cover_with_squares_ilp
@@ -75,7 +76,7 @@ class PositionInterpreter():
             write.writerow(['index', 'axis-0', 'axis-1'])
             write.writerows(csv_squares)
 
-        squares = [(i[0] , i[1], z) for i in squares]
+        squares = [Position(x=i[0] , y=i[1], z=z, name=f"FOV_{j:03d}") for j, i in enumerate(squares)]
         print(f"IMAGING AT {len(squares)} positions:", squares)
         print(self.mda.model_dump_json())
         new_sequence = self.mda.replace(stage_positions=squares)

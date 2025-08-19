@@ -22,7 +22,7 @@ import time
 from imcf_eda.events import EventHub
 
 from pymmcore_plus.mda import handlers
-from useq import MDASequence
+from useq import MDASequence, Position
 
 from imcf_eda.gui._preview import Preview
 from imcf_eda.gui._qt_classes import PromptWindow
@@ -105,7 +105,7 @@ class Controller(QObject):
         print("FOVs received in EDA GUI", len(fovs))
         scan_mda = self.model.scan.mda
         all_fovs = [item for sublist in fovs for item in sublist]
-        all_fovs = [(item[1], item[0]) for item in all_fovs]
+        all_fovs = [Position(x=item[1], y=item[0], name=f"FOV_{i:03d}") for i, item in enumerate(all_fovs)]
         scan_mda = scan_mda.replace(stage_positions=all_fovs)
         self.view.scan.mda.setValue(scan_mda)
         self.model.scan.mda = scan_mda

@@ -12,18 +12,24 @@ class MDAProgress(QWidgetRestore):
 
         self.pos_prog = QProgressBar()
         self.pos_label = QLabel('P')
+        self.pos_count = QLabel('')
         self.lay.addWidget(self.pos_prog, 0, 1)
         self.lay.addWidget(self.pos_label, 0, 0)
+        self.lay.addWidget(self.pos_count, 0, 2)
 
         self.c_prog = QProgressBar()
         self.c_label = QLabel('C')
+        self.c_count = QLabel('')
         self.lay.addWidget(self.c_prog, 1, 1)
         self.lay.addWidget(self.c_label, 1, 0)
+        self.lay.addWidget(self.c_count, 1, 2)
 
         self.z_prog = QProgressBar()
         self.z_label = QLabel('Z')
+        self.z_count = QLabel('')
         self.lay.addWidget(self.z_prog, 2, 1)
         self.lay.addWidget(self.z_label, 2, 0)
+        self.lay.addWidget(self.z_count, 2, 2)
 
         self.time_est = QLabel()
         self.lay.addWidget(self.time_est, 3, 0, 1, 2)
@@ -56,8 +62,11 @@ class MDAProgress(QWidgetRestore):
             rem_time = self.custom_format_time(seq_time)
             self.time_est.setText("Time Remaining:" + rem_time)
         self.z_prog.setValue(event.index.get('z', 0))
+        self.z_count.setText(f"{event.index.get('z', 0) + 1:03d}/{self.z_prog.maximum():03d}")
         self.c_prog.setValue(event.index.get('c', 0))
+        self.c_count.setText(f"{event.index.get('c', 0) + 1:03d}/{self.c_prog.maximum():03d}")
         self.pos_prog.setValue(event.index.get('p', 0))
+        self.pos_count.setText(f"{event.index.get('p', 0) + 1:03d}/{self.pos_prog.maximum():03d}")
 
     def sequenceFinished(self, seq):
         self.pos_prog.setValue(self.pos_prog.maximum())
@@ -95,14 +104,14 @@ if __name__ == '__main__':
 
     seq = MDASequence(stage_positions=[(0, 0, 0), (1, 1, 0), (2, 2, 0), (3, 3, 0),
                                        (0, 0, 0), (1, 1, 0), (2, 2, 0), (3, 3, 0),
-                                       # (0, 0, 0), (1, 1, 0), (2, 2, 0), (3, 3, 0),
-                                       # (0, 0, 0), (1, 1, 0), (2, 2, 0), (3, 3, 0),
-                                       # (0, 0, 0), (1, 1, 0), (2, 2, 0), (3, 3, 0),
-                                       # (0, 0, 0), (1, 1, 0), (2, 2, 0), (3, 3, 0),
-                                       # (0, 0, 0), (1, 1, 0), (2, 2, 0), (3, 3, 0),
+                                       (0, 0, 0), (1, 1, 0), (2, 2, 0), (3, 3, 0),
+                                       (0, 0, 0), (1, 1, 0), (2, 2, 0), (3, 3, 0),
+                                       (0, 0, 0), (1, 1, 0), (2, 2, 0), (3, 3, 0),
+                                       (0, 0, 0), (1, 1, 0), (2, 2, 0), (3, 3, 0),
+                                       (0, 0, 0), (1, 1, 0), (2, 2, 0), (3, 3, 0),
                                        ],
                       channels=[{'config': 'DAPI', 'exposure': 100}, ],
-                      z_plan={'range': 100, 'step': 1})
+                      z_plan={'range': 3, 'step': 1})
     prog = MDAProgress(mmc)
     mmc.run_mda(seq)
 

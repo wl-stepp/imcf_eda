@@ -30,7 +30,7 @@ class Overview(InteractiveCanvas):
                                        anchor_x="left", anchor_y="bottom")
         self.text.transform = transforms.STTransform(translate=(5, 5))
 
-        self.n_text = scene.visuals.Text('tiles: 0', color='white', font_size=12, parent=self.canvas.scene,
+        self.n_text = scene.visuals.Text('Tiles: 0', color='white', font_size=12, parent=self.canvas.scene,
                                        anchor_x="left", anchor_y="bottom")
         self.n_text.transform = transforms.STTransform(translate=(5, 100))
 
@@ -58,8 +58,6 @@ class Overview(InteractiveCanvas):
         min_x = min([x[0] - data.shape[1]*abs(scale[1]/2) for x in pos])
         max_x = max([x[0] + data.shape[1]*abs(scale[1]/2) for x in pos])
         print('Posotion', pos)
-        print(min_y)
-        print(min_x)
         self.view.camera.rect = (max_y, min_x, max_y-min_y, max_x-min_x)
 
     def update_fov_size(self, fov_size):
@@ -94,6 +92,7 @@ class Overview(InteractiveCanvas):
                                  parent=self.view.scene, color=None)
                 self.rects.append(rect)
             self.fovs.append(fovs)
+        self.n_text.text = f'Tiles: {len(self.rects)}'
 
     def on_key_press(self, event):
         print(f"Key pressed: {event.key}")
