@@ -83,5 +83,9 @@ class PositionInterpreter():
             json.dump(new_sequence.model_dump(), file)
         return new_sequence
 
+    def reset(self):
+        self.positions = []
+
+
     # def analysis_finished(self):
     #     self.is_analysis_finished = True

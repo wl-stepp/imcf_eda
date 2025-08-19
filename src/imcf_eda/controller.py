@@ -166,6 +166,8 @@ class Controller(QObject):
         if not self.interpreter:
             self.interpreter = PositionInterpreter(self.mmc, self.event_hub,
                                                    acq_settings=self.model.acquisition, path=path)
+        else:
+            self.interpreter.reset()
         self.analyser.analyse()
         self.acq_seq = self.interpreter.interpret()
         self.model.acquisition.mda = self.acq_seq

@@ -96,6 +96,8 @@ class MIPAnalyser():
                             config=channel.config.split('-')[idx+1])
                     )
             sequence = sequence.replace(channels=channels)
+        self.events = []
+        self.metadatas = []
 
         self.writer.sequenceStarted(sequence, metadata)
         self.sequence = sequence
@@ -262,21 +264,15 @@ class MIPWorker():
         positions = [{'x': region.centroid[0], 'y': region.centroid[1], 'z': 0,
                       'score': 1, 'event': self.event} for region in regions]
         # FOR SIMULATION
-        # positions = []
-        # for _ in range(5):
-        #     x, y, score = np.random.randint(0, 2304, 3)
-        #     z = 0
-        #     positions.append({'x': x, 'y': y, 'z': z, 'score': score, 'event': self.event})
-        # x, y, z, score = [0, 0, 0, 100]
-        # positions.append({'x': x, 'y': y, 'z': z, 'score': score, 'event': self.event})
-        # x, y, z, score = [0, 2304, 0, 100]
-        # positions.append({'x': x, 'y': y, 'z': z, 'score': score, 'event': self.event})
-        # x, y, z, score = [2304, 0, 0, 100]
-        # positions.append({'x': x, 'y': y, 'z': z, 'score': score, 'event': self.event})
-        # x, y, z, score = [2304, 2304, 0, 100]
-        # positions.append({'x': x, 'y': y, 'z': z, 'score': score, 'event': self.event})
-        # x, y, z, score = [2304/2, 2304/2, 0, 100]
-        # positions.append({'x': x, 'y': y, 'z': z, 'score': score, 'event': self.event})
+        positions = []
+        for _ in range(5):
+            x, y, score = np.random.randint(0, 2304, 3)
+            z = 0
+            positions.append({'x': x, 'y': y, 'z': z, 'score': score, 'event': self.event})
+        x, y, z, score = [0, 0, 0, 100]
+        positions.append({'x': x, 'y': y, 'z': z, 'score': score, 'event': self.event})
+        x, y, z, score = [0, 100, 0, 100]
+        positions.append({'x': x, 'y': y, 'z': z, 'score': score, 'event': self.event})
         return positions
 
 
