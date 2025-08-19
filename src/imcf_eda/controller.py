@@ -60,6 +60,7 @@ class Controller(QObject):
 
         settings = {"rot": 0, "mirror_x": True, "mirror_y": False}
         self.preview = Preview(mmcore=self.mmc, acq=True, settings=settings, name="prev_2")
+        self.preview.show()
         # self.preview_2 = Preview(mmcore=self.mmc, acq=True, view_channel=1)
         
         self.logger = None
@@ -150,9 +151,7 @@ class Controller(QObject):
         self.lock.release()
         time.sleep(1)
         self.prog.deleteLater()
-        print('Exposure before cleanup', self.mmc.getExposure())
         self.mmc.setExposure(self.orig_exposure)
-        print('after', self.mmc.getExposure())
         self.scan_finished.emit()
 
     def cancel_mda(self):
