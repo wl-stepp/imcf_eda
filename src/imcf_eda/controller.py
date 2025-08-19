@@ -46,6 +46,7 @@ class Controller(QObject):
         self.actuator = None
         self.analyser = None
         self.interpreter = None
+        self.n_positions = None
         self.lock = Lock()
 
         self.fov_select = QOverview(
@@ -172,7 +173,7 @@ class Controller(QObject):
         else:
             self.interpreter.reset()
         self.analyser.analyse()
-        self.acq_seq = self.interpreter.interpret()
+        self.acq_seq, self.n_positions = self.interpreter.interpret()
         self.model.acquisition.mda = self.acq_seq
         self.analysis_finished.emit()
         self.view.tabs.setCurrentIndex(3)
@@ -234,7 +235,7 @@ class Controller(QObject):
         if self.main_overview:
             self.main_overview.setWindowTitle("Acquisition SubChannel 1")
         # self.preview_2.setWindowTitle("Acquisition Channel 1")
-        self.prog = MDAProgress(self.mmc)
+        self.prog = MDAProgress(self.mmc, self.n_positions)
         self.prog.show()
         self.acquire_thread = Thread(target=self.acquire)
         self.acquire_thread.start()

@@ -84,7 +84,7 @@ class PositionInterpreter():
         new_sequence = self.mda.replace(stage_positions=squares)
         with open(self.save_dir / "imaging_sequence.json", "w") as file:
             json.dump(new_sequence.model_dump(), file)
-        return new_sequence
+        return new_sequence, len(pos[0])
 
     def reset(self):
         self.positions = []

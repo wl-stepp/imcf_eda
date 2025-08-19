@@ -4,9 +4,10 @@ from datetime import timedelta
 from imcf_eda.gui._qt_classes import QWidgetRestore
 
 class MDAProgress(QWidgetRestore):
-    def __init__(self, mmcore):
+    def __init__(self, mmcore, n_pos=None):
         super().__init__()
         self.mmc = mmcore
+        self.n_pos = n_pos
         self.lay = QGridLayout()
         self.setLayout(self.lay)
 
@@ -33,6 +34,10 @@ class MDAProgress(QWidgetRestore):
 
         self.time_est = QLabel()
         self.lay.addWidget(self.time_est, 3, 0, 1, 2)
+
+        if self.n_pos:
+            self.n_pos_label = QLabel(f'Found {self.n_pos} entities')
+            self.lay.addWidget(self.n_pos_label, 4, 0, 1, 2)
 
         self.mmc.mda.events.sequenceStarted.connect(self.sequenceStarted)
         self.mmc.mda.events.frameReady.connect(self.frameReady)
