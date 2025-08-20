@@ -4,6 +4,7 @@ from dataclasses import dataclass, field, asdict
 from magicgui.experimental import guiclass
 import useq
 import time
+import re
 import yaml
 from datetime import datetime
 from pathlib import Path
@@ -19,21 +20,21 @@ class DisplaySettings:
 class ConfigSettings:
     # "C:/Program Files/Micro-Manager-2.0.3_June24/CSU-W1C_4dualcam_piezo.cfg"
     # IMCF
-    # mm_config: str | None = "C:\Program Files\Micro-Manager-2.0.3_June24\CSU-W1C_4dualcam_piezo_BF.cfg"
-    # objective_group: str = "4-Objective"
-    # channel_group: str = "3-Channel"
-    # corse_z_stage: str = "ZDrive (Nosepiece)"
-    # default_analyser_channel_idx = 8
+    mm_config: str | None = "C:\Program Files\Micro-Manager-2.0.3_June24\CSU-W1C_4dualcam_piezo_BF.cfg"
+    objective_group: str = "4-Objective"
+    channel_group: str = "3-Channel"
+    corse_z_stage: str = "ZDrive (Nosepiece)"
+    default_analyser_channel_idx = 4
     # DEMO
-    mm_config: str | None = "/usr/local/lib/micro-manager/MMConfig_demo.cfg"
-    objective_group: str = "Objective"
-    channel_group: str = "Channel"
-    corse_z_stage: str = "Z"
-    objectives: tuple[str, ...] = ()
-    channels: tuple[str, ...] = ()
-    pixel_sizes: tuple[str, ...] = ()
-    display: DisplaySettings = field(default_factory=DisplaySettings)
-    default_analyser_channel_idx = 0
+    # mm_config: str | None = "/usr/local/lib/micro-manager/MMConfig_demo.cfg"
+    # objective_group: str = "Objective"
+    # channel_group: str = "Channel"
+    # corse_z_stage: str = "Z"
+    # objectives: tuple[str, ...] = ()
+    # channels: tuple[str, ...] = ()
+    # pixel_sizes: tuple[str, ...] = ()
+    # display: DisplaySettings = field(default_factory=DisplaySettings)
+    # default_analyser_channel_idx = 0
 
     camera_setting: str = "2-Camera Mode"
     camera_single: str = "1-Single Camera"
@@ -62,9 +63,13 @@ class ConfigSettings:
             if 'Dual' in channel:
                 self.analyser_channels.add(channel.split('-')[1])
                 self.analyser_channels.add(channel.split('-')[2])
+            elif re.search(r'^\d+-(.+)$', channel):
+                # 1-DAPI, 2-GFP etc
+                self.analyser_channels.add(channel.split('-')[1])
             else:
                 self.analyser_channels.add(channel)
-        self.analyser_channels = tuple(self.analyser_channels)
+        self.analyser_channels = tuple(sorted(list(self.analyser_channels)))
+                                        
 
 
 settings = ConfigSettings()

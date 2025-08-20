@@ -121,7 +121,6 @@ class Controller(QObject):
         path = Path(self.view.save_info.save_dir.text()) / \
             self.view.save_info.save_name.text().split(".")[0]
         self.logger = setup_logging(path/'output.log', force_reconfigure=True)
-        self.orig_exposure = self.mmc.getExposure()
         if self.view.do_analyse.isChecked():
             self.scan_finished.connect(self.analyse_thr)
         if self.view.do_acquire.isChecked():
@@ -143,6 +142,7 @@ class Controller(QObject):
         self.actuator = SpatialActuator(
             self.mmc, self.event_hub, self.model, self.analyser,
             self.interpreter, path)
+        self.actuator.save_cam_exposures()
         if self.view.do_scan.isChecked():
             self.mmc.mda.events.sequenceFinished.connect(self.scan_cleanup)
             self.actuator.scan()
@@ -152,7 +152,7 @@ class Controller(QObject):
         self.lock.release()
         time.sleep(1)
         self.prog.deleteLater()
-        self.mmc.setExposure(self.orig_exposure)
+        self.actuator.reset_cam_exposures()
         self.scan_finished.emit()
 
     def cancel_mda(self):
@@ -188,6 +188,7 @@ class Controller(QObject):
             self.actuator = SpatialActuator(
                 self.mmc, self.event_hub, self.model, self.analyser,
                 self.interpreter, path)
+        self.actuator.save_cam_exposures()
         self.actuator.settings.acquisition.mda = self.view.acquisition.mda.value()
         self.mmc.mda.events.sequenceFinished.connect(self.acquire_cleanup)
         self.actuator.acquire(path / "acquisition.ome.zarr")
@@ -198,7 +199,7 @@ class Controller(QObject):
         self.actuator.reset_pos()
         if self.main_overview:
             self.main_overview.setWindowTitle("Preview")
-        self.mmc.setExposure(self.orig_exposure)
+        self.actuator.reset_cam_exposures()
         print("Acquistion Done")
         self.lock.release()
 

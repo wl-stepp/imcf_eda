@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from useq import MDASequence
-from pymmcore_plus import CMMCorePlus
+from pymmcore_plus import CMMCorePlus, DeviceType
 from pymmcore_plus.mda import handlers, mda_listeners_connected
 from imcf_eda.events import EventHub
 from imcf_eda.model import EDASettings
@@ -23,6 +23,7 @@ class SpatialActuator():
         self.save_dir = path
         self.path = None
 
+        self.cam_exposures = []
         self.orig_pos = self.mmc.getXYPosition()
         self.orig_pos_z = self.mmc.getPosition()
         self.sequence_2: MDASequence = settings.acquisition.mda
@@ -92,6 +93,20 @@ class SpatialActuator():
     def reset_pos(self):
         self.mmc.setPosition(self.orig_pos_z)
         self.mmc.setXYPosition(self.orig_pos[0], self.orig_pos[1])
+
+    def save_cam_exposures(self):
+        self.cam_exposures = {}
+        camera_devices = [x for x in self.mmc.getLoadedDevicesOfType(DeviceType.Camera) if 'Multi' not in x]
+        for camera in camera_devices:
+            self.cam_exposures[camera] = float(self.mmc.getProperty(camera, "Exposure"))
+        print("saved", self.cam_exposures)
+
+    def reset_cam_exposures(self):
+        camera_devices = [x for x in self.mmc.getLoadedDevicesOfType(DeviceType.Camera) if 'Multi' not in x]
+        for camera in camera_devices:
+            self.mmc.setProperty(camera, "Exposure", self.cam_exposures[camera])
+        print("Exp reset", self.cam_exposures)
+
 
     # def new_sequence_2(self, sequence: MDASequence):
     #     self.settings.acquisition.mda = sequence
